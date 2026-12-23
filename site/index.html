@@ -26,6 +26,7 @@
         <div class="bar">
           <label for="source">main.atom</label>
           <span class="keys needs-js">Press <kbd>Esc</kbd> then <kbd>Tab</kbd> to leave the editor</span>
+          <label class="auto-run needs-js"><input type="checkbox" id="auto-run" autocomplete="off" checked> Auto-run</label>
           <button type="button" id="run" class="needs-js">Run</button>
         </div>
         <div class="scroll">
@@ -40,7 +41,7 @@ fn main() -&gt; Int {
         </div>
       </div>
       <div id="result" class="idle" role="status">
-        <p class="needs-js">Run the program to see what <code>main</code> returns. It’s compiled and run in your browser, so nothing you write is sent anywhere.</p>
+        <p class="needs-js">Change the program, or run it as it is, to see what <code>main</code> returns. It’s compiled and run in your browser, so nothing you write is sent anywhere.</p>
         <noscript><p>Running programs here needs JavaScript. The rest of the page works without it.</p></noscript>
       </div>
     </section>
