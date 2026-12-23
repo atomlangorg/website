@@ -18,7 +18,11 @@ Serve `site` with anything that serves `.wasm` files as `application/wasm`, such
 python3 -m http.server --directory site
 ```
 
-When deploying it, make sure `atom.wasm` is compressed, which makes it about a quarter of the size.
+## Deploying it
+
+The site is ready for [Cloudflare Pages](https://pages.cloudflare.com). Connect this repository to a Pages project with no framework preset, an empty build command, and `site` as the build output directory, which is also set in `wrangler.toml`. The `name` there should be the same as the project's.
+
+Pages compresses `atom.wasm`, which makes it about a quarter of the size. If you deploy the site anywhere else, make sure that it's compressed there too.
 
 ## Updating the compiler
 
