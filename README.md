@@ -5,7 +5,7 @@ The website for [Atom](https://github.com/atomlangorg/atom), at <https://atomlan
 It's a static site: everything in [`site`](site) is served as it is. JavaScript is only used by the playground, and its compiler is only downloaded once someone is about to use it.
 
 - `site/index.html` and `site/style.css` are the page.
-- `site/playground.js` is the editor, and shows what programs give.
+- `site/playground.js` is the editor. It runs programs as they're changed, and shows what they give and any errors in them.
 - `site/worker.js` compiles and runs programs, away from the page so they can't freeze it.
 - `site/atom.wasm` is Atom's compiler, built from [`compiler`](compiler). It turns a program into another WebAssembly module, which the browser runs.
 - `site/bakbak-one.woff2` is the [Bakbak One](https://fonts.google.com/specimen/Bakbak+One) font with only the characters that English needs, so it's small. It uses the SIL Open Font License, in `site/bakbak-one-license.txt`.

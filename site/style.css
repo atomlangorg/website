@@ -15,6 +15,7 @@
   --keyword: #a83c00;
   --type: #00626b;
   --number: #6a3fb5;
+  --error: #c40000;
   --gap: 0.75rem;
   --corner: 0.75rem;
   --display: "Bakbak One", system-ui, sans-serif;
@@ -32,6 +33,7 @@
     --keyword: #ff9147;
     --type: #64cbd6;
     --number: #bda4f7;
+    --error: #ff8a80;
   }
 }
 
@@ -193,7 +195,7 @@ pre.code {
   border-bottom: 1px solid var(--line);
 }
 
-.bar label {
+.bar label[for] {
   margin-right: auto;
   font: 600 0.875rem var(--mono);
 }
@@ -206,6 +208,23 @@ pre.code {
 
 .editor:has(textarea:focus-visible) .keys {
   visibility: visible;
+}
+
+.auto-run {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.875rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.auto-run input {
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  accent-color: var(--brick);
+  cursor: inherit;
 }
 
 #run {
@@ -260,8 +279,22 @@ pre.code {
 #marks mark {
   background: none;
   color: transparent;
-  text-decoration: underline wavy #e00000 2px;
+  text-decoration: underline wavy var(--error) 2px;
   text-underline-offset: 0.25em;
+}
+
+/* These can't take up space, or the rest of the line wouldn't line up. */
+#marks .empty {
+  position: absolute;
+}
+
+/* It can't be taller than the code, or the lines after it wouldn't line up. */
+#marks .message {
+  margin-left: 2rem;
+  color: var(--error);
+  font-family: var(--sans);
+  font-size: 0.93em;
+  line-height: 1;
 }
 
 #source {
@@ -394,6 +427,15 @@ footer {
 
   .keys {
     display: none;
+  }
+
+  .bar {
+    gap: 0.5rem;
+    padding-left: 1rem;
+  }
+
+  #run {
+    min-width: 5rem;
   }
 
   /* Safari on iOS zooms in on smaller text when it's edited. */

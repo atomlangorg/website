@@ -5,6 +5,7 @@ const source = $('source');
 const highlight = $('highlight');
 const marks = $('marks');
 const runButton = $('run');
+const autoRun = $('auto-run');
 const result = $('result');
 
 // Compiler
@@ -22,7 +23,7 @@ function loadCompiler() {
 
 let worker;
 // The run that hasn't finished or been stopped yet, which has a timer for
-// saying that it's waiting.
+// saying that it's waiting, and one for its limit if it has one.
 let current;
 
 // Why a program stopped early, by `Stop`'s codes in Atom's `src/wasm.rs`,
@@ -37,48 +38,100 @@ const STOPS = {
   crash: ['The program crashed', 'It used memory that it hadn’t allocated.'],
 };
 
-async function run() {
-  runButton.textContent = 'Stop';
-  mark([]);
-  const run = {};
+// How long to wait after a change before trying the program, so it isn't tried
+// in the middle of a word.
+const TYPING_PAUSE = 300;
+// How long a program that nobody asked to run can take. Half-written programs
+// can easily run forever.
+const AUTO_RUN_LIMIT = 5000;
+
+// Runs the program, replacing any that's already running. The `mode` is `asked`
+// if someone asked for it, `auto` if it's because of a change, or `check` to
+// only look for errors.
+async function run(mode) {
+  clearTimeout(changeTimer);
+  cancel();
+  const run = { source: source.value };
   current = run;
-  // Most programs finish before this would be read.
-  run.timer = setTimeout(() => {
-    show('', element('p', worker ? 'Running…' : 'Downloading the compiler…'));
-  }, 150);
+  if (mode !== 'check') {
+    // Most programs finish before this would be read.
+    run.timer = setTimeout(() => {
+      run.isShown = true;
+      runButton.textContent = 'Stop';
+      // It would've finished by now if it still had the errors from before.
+      if (worker) setErrors([]);
+      show('', element('p', worker ? 'Running…' : 'Downloading the compiler…'));
+    }, 150);
+  }
 
   try {
     const module = await loadCompiler();
     if (current !== run) return;
     worker ??= new Worker('worker.js');
+    if (mode !== 'asked') run.limit = setTimeout(() => reachLimit(mode), AUTO_RUN_LIMIT);
     const finished = await new Promise((resolve, reject) => {
       worker.onmessage = ({ data }) => resolve(data);
       worker.onerror = () => reject(new Error('the worker didn’t start'));
-      worker.postMessage({ module, source: source.value });
+      worker.postMessage({ module, source: run.source, onlyCheck: mode === 'check' });
     });
     finish();
-    showResult(finished);
+    const errors = finished.errors ?? [];
+    // If it's changed since, the errors could be in the wrong places, and it's
+    // about to be tried again anyway.
+    if (source.value === run.source) setErrors(errors);
+    if (mode !== 'check') showResult(finished, run.source);
   } catch (error) {
     if (current !== run) return;
-    worker = undefined;
-    finish();
+    cancel();
+    if (mode === 'check') return;
     showMessage('Couldn’t load the compiler', `Check your connection, then run it again. (${error.message})`);
   }
 }
 
 function finish() {
   clearTimeout(current.timer);
+  clearTimeout(current.limit);
   current = undefined;
   runButton.textContent = 'Run';
 }
 
-// Stops the program that's running, which only ending its worker can do, so
-// nothing more is heard from it.
-function stop() {
+// Ends the program that's running, if there is one. Only ending its worker can
+// do that, so nothing more is heard from it.
+function cancel() {
+  if (!current) return;
   worker?.terminate();
   worker = undefined;
   finish();
+}
+
+function stop() {
+  cancel();
   showMessage('Stopped', 'You stopped the program before it finished.');
+}
+
+function reachLimit(mode) {
+  cancel();
+  if (mode === 'check') return;
+  showMessage(
+    'Took too long',
+    `It was stopped after ${AUTO_RUN_LIMIT / 1000} seconds, since it ran by itself. Press Run to give it as long as it needs.`,
+  );
+}
+
+// Tries the program once there's a pause in changing it.
+let changeTimer;
+function tryAfterPause() {
+  clearTimeout(changeTimer);
+  changeTimer = setTimeout(() => {
+    if (autoRun.checked) {
+      run('auto');
+    } else if (current) {
+      // Someone asked for what's running, so checking waits for it.
+      tryAfterPause();
+    } else {
+      run('check');
+    }
+  }, TYPING_PAUSE);
 }
 
 // Result
@@ -105,9 +158,10 @@ function showMessage(title, text) {
   show('', element('h2', title), element('p', text));
 }
 
-function showResult({ value, compileTime, runTime, stop, errors, compilerError }) {
+// Shows what running `text` gave.
+function showResult({ value, compileTime, runTime, stop, errors, compilerError }, text) {
   if (errors) {
-    showErrors(errors);
+    showErrors(errors, text);
   } else if (compilerError) {
     showMessage('The compiler crashed', `That’s a bug in Atom, not in your program. (${compilerError})`);
   } else if (stop) {
@@ -127,18 +181,20 @@ function milliseconds(time) {
   return time < 10 ? `${time.toFixed(1)} ms` : `${Math.round(time)} ms`;
 }
 
-function showErrors(errors) {
+function showErrors(errors, text) {
   const list = document.createElement('ol');
-  for (const { file, span, message } of errors) {
+  for (const error of errors) {
+    const { file, span, message } = error;
     const item = document.createElement('li');
     if (span) {
-      const before = source.value.slice(0, span[0]).split('\n');
+      const before = text.slice(0, span[0]).split('\n');
       const place = document.createElement('button');
       place.type = 'button';
       place.textContent = `Line ${before.length}, column ${before.at(-1).length + 1}`;
       place.onclick = () => {
         source.focus();
-        source.setSelectionRange(...span);
+        // The error moves when what's before it changes.
+        source.setSelectionRange(...error.span);
       };
       item.append(place);
     } else if (file !== '/main') {
@@ -149,24 +205,78 @@ function showErrors(errors) {
   }
   const title = errors.length === 1 ? '1 error' : `${errors.length} errors`;
   show('', element('h2', title), list);
-  mark(errors.flatMap(({ span }) => (span ? [span] : [])));
 }
 
-// Underlines the parts of the source at `spans`.
-function mark(spans) {
-  const text = source.value;
+// Errors in the editor
+
+// The errors shown in the editor, which are the ones with a place in it.
+let shownErrors = [];
+
+function setErrors(errors) {
+  shownErrors = errors.filter(({ span }) => span).sort((a, b) => a.span[0] - b.span[0]);
+  drawErrors();
+}
+
+// Underlines each error, with its message after the end of the line it starts
+// on.
+function drawErrors() {
   const pieces = [];
-  let end = 0;
-  for (const [from, to] of spans.sort((a, b) => a[0] - b[0])) {
-    // Errors can overlap, and one of nothing, such as at the end, still needs
-    // something to underline.
-    const start = Math.max(from, end);
-    const marked = document.createElement('mark');
-    marked.textContent = text.slice(start, to) || (from < end ? '' : ' ');
-    pieces.push(text.slice(end, start), marked);
-    end = Math.max(end, to);
+  let lineStart = 0;
+  for (const line of shownErrors.length ? source.value.split('\n') : []) {
+    const lineEnd = lineStart + line.length;
+    const messages = [];
+    let end = lineStart;
+    for (const { span: [from, to], message } of shownErrors) {
+      const startsHere = from >= lineStart && from <= lineEnd;
+      if (startsHere) messages.push(message);
+      if (!startsHere && (from > lineEnd || to <= lineStart)) continue;
+      // Errors can overlap.
+      const start = Math.max(from, end);
+      const stop = Math.min(to, lineEnd);
+      const marked = document.createElement('mark');
+      if (start < stop) {
+        marked.textContent = line.slice(start - lineStart, stop - lineStart);
+      } else if (startsHere && from >= end) {
+        // One of nothing, such as at the end, still needs something to
+        // underline.
+        marked.textContent = ' ';
+        marked.className = 'empty';
+      } else {
+        continue;
+      }
+      pieces.push(line.slice(end - lineStart, start - lineStart), marked);
+      end = Math.max(start, stop);
+    }
+    pieces.push(line.slice(end - lineStart));
+    if (messages.length) {
+      const more = messages.length > 1 ? ` (and ${messages.length - 1} more)` : '';
+      const message = element('span', messages[0] + more);
+      message.className = 'message';
+      pieces.push(message);
+    }
+    pieces.push('\n');
+    lineStart = lineEnd + 1;
   }
   marks.replaceChildren(...pieces);
+}
+
+// Keeps errors with the code they're about when `before` changes to `after`,
+// and forgets the ones in what changed. They'd otherwise all flicker whenever
+// something is typed.
+function moveErrors(before, after) {
+  const shortest = Math.min(before.length, after.length);
+  let start = 0;
+  while (start < shortest && before[start] === after[start]) start++;
+  let same = 0;
+  while (same < shortest - start && before.at(-1 - same) === after.at(-1 - same)) same++;
+  const end = before.length - same;
+  const moved = after.length - before.length;
+
+  shownErrors = shownErrors.filter(({ span }) => span[1] < start || span[0] > end);
+  for (const error of shownErrors) {
+    if (error.span[0] > end) error.span = error.span.map((index) => index + moved);
+  }
+  drawErrors();
 }
 
 // Highlighting
@@ -223,7 +333,7 @@ source.addEventListener('keydown', (event) => {
 
   if (key === 'Enter' && (event.metaKey || event.ctrlKey)) {
     event.preventDefault();
-    if (!current) runHere();
+    if (!event.repeat) runHere();
   } else if (key === 'Enter') {
     event.preventDefault();
     const indent = line.match(/^ */)[0];
@@ -240,19 +350,37 @@ source.addEventListener('keydown', (event) => {
   leaving = key === 'Escape';
 });
 
+// What was in the editor before the latest change.
+let previous = source.value;
+
 source.addEventListener('input', () => {
   updateHighlight();
-  mark([]);
+  moveErrors(previous, source.value);
+  previous = source.value;
+  tryAfterPause();
 });
 
-// Runs the program from the editor, making sure the result can be seen, since
-// it's under the editor on a small screen.
+// Runs the program because someone asked to, making sure the result can be
+// seen, since it's under the editor on a small screen.
 async function runHere() {
-  await run();
+  await run('asked');
   result.scrollIntoView({ block: 'nearest' });
 }
 
-runButton.addEventListener('click', () => (current ? stop() : runHere()));
+runButton.addEventListener('click', () => (current?.isShown ? stop() : runHere()));
+
+// Whether programs run by themselves is remembered, if the browser allows it.
+const AUTO_RUN_KEY = 'auto-run';
+try {
+  autoRun.checked = localStorage.getItem(AUTO_RUN_KEY) !== 'off';
+} catch {}
+
+autoRun.addEventListener('change', () => {
+  try {
+    localStorage.setItem(AUTO_RUN_KEY, autoRun.checked ? 'on' : 'off');
+  } catch {}
+  if (autoRun.checked && !current) run('auto');
+});
 
 const preload = () => loadCompiler().catch(() => {});
 $('playground').addEventListener('pointerenter', preload, { once: true });

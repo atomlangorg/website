@@ -45,14 +45,15 @@ function run(program) {
   }
 }
 
-onmessage = ({ data: { module, source } }) => {
+onmessage = ({ data: { module, source, onlyCheck } }) => {
   let result;
   try {
     compiler ??= new WebAssembly.Instance(module);
     const start = performance.now();
     const { errors, program } = compile(source);
     const compileTime = performance.now() - start;
-    result = errors ? { errors } : { compileTime, ...run(program) };
+    if (errors) result = { errors };
+    else result = onlyCheck ? {} : { compileTime, ...run(program) };
   } catch (error) {
     // The compiler can't be used again after it crashes.
     compiler = undefined;
