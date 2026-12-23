@@ -1,47 +1,39 @@
-<svg width="190" height="190" viewBox="0 0 190 190" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-<g clip-path="url(#clip0_23_46)">
-<path d="M45 5H145V185H45V5Z" fill="#D9D9D9"/>
-<path d="M5 45H185V145H5V45Z" fill="#D9D9D9"/>
-<rect x="67" y="127" width="116" height="56" rx="10" fill="#FF6200" stroke-width="4" stroke="#D9D9D9"/>
-<rect x="7" y="127" width="56" height="56" rx="10" fill="#FF6200" stroke-width="4" stroke="#D9D9D9"/>
-<rect x="127" y="67" width="56" height="56" rx="10" fill="#FF6200" stroke-width="4" stroke="#D9D9D9"/>
-<rect x="7" y="67" width="116" height="56" rx="10" fill="#FF6200" stroke-width="4" stroke="#D9D9D9"/>
-<rect x="67" y="7" width="116" height="56" rx="10" fill="#FF6200" stroke-width="4" stroke="#D9D9D9"/>
-<rect x="7" y="7" width="56" height="56" rx="10" fill="#FF6200" stroke-width="4" stroke="#D9D9D9"/>
-<mask id="stroke0_23_46" maskUnits="userSpaceOnUse" x="-1" y="-1" width="192" height="192" fill="black">
-<rect fill="white" x="-1" y="-1" width="192" height="192"/>
-<path d="M9 42C9 39.2142 9 37.8213 9.09248 36.6462C10.2503 21.9349 21.9349 10.2503 36.6462 9.09248C37.8213 9 39.2142 9 42 9H148C150.786 9 152.179 9 153.354 9.09248C168.065 10.2503 179.75 21.9349 180.908 36.6462C181 37.8213 181 39.2142 181 42V148C181 150.786 181 152.179 180.908 153.354C179.75 168.065 168.065 179.75 153.354 180.908C152.179 181 150.786 181 148 181H42C39.2142 181 37.8213 181 36.6462 180.908C21.9349 179.75 10.2503 168.065 9.09248 153.354C9 152.179 9 150.786 9 148V42Z"/>
-</mask>
-<path d="M42 181H148C150.786 181 152.179 181 153.354 180.908C168.065 179.75 179.75 168.065 180.908 153.354C181 152.179 181 150.786 181 148V42C181 39.2142 181 37.8213 180.908 36.6462C179.75 21.9349 168.065 10.2503 153.354 9.09248C152.179 9 150.786 9 148 9H42C39.2142 9 37.8213 9 36.6462 9.09248C21.9349 10.2503 10.2503 21.9349 9.09248 36.6462C9 37.8213 9 39.2142 9 42V148C9 150.786 9 152.179 9.09248 153.354C10.2503 168.065 21.9349 179.75 36.6462 180.908C37.8213 181 39.2142 181 42 181Z" stroke-width="20" stroke="#D9D9D9" mask="url(#stroke0_23_46)"/>
-<g filter="url(#filter0_dd_23_46)">
-<use xlink:href="#stroke1_23_46" fill="white"/>
-<mask id="stroke2_23_46" maskUnits="userSpaceOnUse" x="53" y="55" width="83" height="85" fill="black">
-<rect fill="white" x="53" y="55" width="83" height="85"/>
-<use xlink:href="#stroke1_23_46"/>
-</mask>
-<path d="M126 128.8V129.1H109C108.533 127.5 107.967 125.667 107.3 123.6C106.7 121.533 106.033 119.333 105.3 117H83.7C82.3667 121.667 81.1333 125.7 80 129.1H63V128.9L83.5 65.8H105.5L126 128.8ZM94.3 77.2C93.6333 80.6 92.6667 84.7333 91.4 89.6C90.1333 94.4667 88.8 99.4333 87.4 104.5H101.7C100.233 99.4333 98.8667 94.4667 97.6 89.6C96.3333 84.7333 95.3667 80.6 94.7 77.2H94.3Z" stroke-width="20" stroke-linejoin="round" stroke="black" mask="url(#stroke2_23_46)"/>
-</g>
-</g>
-<defs>
-<filter id="filter0_dd_23_46" x="-47" y="-44.2" width="283" height="283.3" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
-<feFlood flood-opacity="0" result="BackgroundImageFix"/>
-<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
-<feOffset/>
-<feGaussianBlur stdDeviation="4"/>
-<feComposite in2="hardAlpha" operator="out"/>
-<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.25 0"/>
-<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_23_46"/>
-<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
-<feOffset/>
-<feGaussianBlur stdDeviation="50"/>
-<feComposite in2="hardAlpha" operator="out"/>
-<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.1 0"/>
-<feBlend mode="normal" in2="effect1_dropShadow_23_46" result="effect2_dropShadow_23_46"/>
-<feBlend mode="normal" in="SourceGraphic" in2="effect2_dropShadow_23_46" result="shape"/>
-</filter>
-<clipPath id="clip0_23_46">
-<rect width="190" height="190" rx="37" fill="white"/>
-</clipPath>
-<path id="stroke1_23_46" d="M126 128.8V129.1H109C108.533 127.5 107.967 125.667 107.3 123.6C106.7 121.533 106.033 119.333 105.3 117H83.7C82.3667 121.667 81.1333 125.7 80 129.1H63V128.9L83.5 65.8H105.5L126 128.8ZM94.3 77.2C93.6333 80.6 92.6667 84.7333 91.4 89.6C90.1333 94.4667 88.8 99.4333 87.4 104.5H101.7C100.233 99.4333 98.8667 94.4667 97.6 89.6C96.3333 84.7333 95.3667 80.6 94.7 77.2H94.3Z"/>
-</defs>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="190" height="190" viewBox="0 0 190 190">
+  <defs>
+    <clipPath id="edge">
+      <rect width="190" height="190" rx="37"/>
+    </clipPath>
+    <clipPath id="wall">
+      <path d="M9 42C9 39.2142 9 37.8213 9.09248 36.6462C10.2503 21.9349 21.9349 10.2503 36.6462 9.09248C37.8213 9 39.2142 9 42 9H148C150.786 9 152.179 9 153.354 9.09248C168.065 10.2503 179.75 21.9349 180.908 36.6462C181 37.8213 181 39.2142 181 42V148C181 150.786 181 152.179 180.908 153.354C179.75 168.065 168.065 179.75 153.354 180.908C152.179 181 150.786 181 148 181H42C39.2142 181 37.8213 181 36.6462 180.908C21.9349 179.75 10.2503 168.065 9.09248 153.354C9 152.179 9 150.786 9 148V42Z"/>
+    </clipPath>
+    <path id="letter" d="M126 128.8V129.1H109C108.533 127.5 107.967 125.667 107.3 123.6C106.7 121.533 106.033 119.333 105.3 117H83.7C82.3667 121.667 81.1333 125.7 80 129.1H63V128.9L83.5 65.8H105.5L126 128.8ZM94.3 77.2C93.6333 80.6 92.6667 84.7333 91.4 89.6C90.1333 94.4667 88.8 99.4333 87.4 104.5H101.7C100.233 99.4333 98.8667 94.4667 97.6 89.6C96.3333 84.7333 95.3667 80.6 94.7 77.2H94.3Z" stroke="#000" stroke-width="20" stroke-linejoin="round"/>
+    <filter id="shadow" x="-97" y="-94" width="383" height="383" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="4"/>
+      <feComponentTransfer result="near">
+        <feFuncA type="linear" slope="0.25"/>
+      </feComponentTransfer>
+      <feGaussianBlur in="SourceAlpha" stdDeviation="50"/>
+      <feComponentTransfer result="far">
+        <feFuncA type="linear" slope="0.1"/>
+      </feComponentTransfer>
+      <feMerge>
+        <feMergeNode in="near"/>
+        <feMergeNode in="far"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <rect width="190" height="190" rx="37" fill="#D9D9D9"/>
+  <g clip-path="url(#wall)" fill="#FF6200" stroke="#D9D9D9" stroke-width="4">
+    <rect x="67" y="127" width="116" height="56" rx="10"/>
+    <rect x="7" y="127" width="56" height="56" rx="10"/>
+    <rect x="127" y="67" width="56" height="56" rx="10"/>
+    <rect x="7" y="67" width="116" height="56" rx="10"/>
+    <rect x="67" y="7" width="116" height="56" rx="10"/>
+    <rect x="7" y="7" width="56" height="56" rx="10"/>
+  </g>
+  <!-- Safari draws filtered things at a low resolution, so only the shadow is filtered, and the letter is drawn again on top. -->
+  <g clip-path="url(#edge)">
+    <use xlink:href="#letter" filter="url(#shadow)"/>
+  </g>
+  <use xlink:href="#letter" fill="#FFF" paint-order="stroke"/>
 </svg>
