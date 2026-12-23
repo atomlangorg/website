@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Atom programming language</title>
+  <meta name="description" content="Atom is a programming language with a great type system and consistent syntax that’s easy to use. Try it in your browser.">
+  <meta name="theme-color" content="#ff6200">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preload" href="bakbak-one.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="playground.js"></script>
+</head>
+<body>
+  <header>
+    <img src="icon.svg" width="80" height="80" alt="">
+    <h1>Atom</h1>
+    <a href="https://github.com/atomlangorg/atom">GitHub</a>
+  </header>
+
+  <main>
+    <p class="tagline">A programming language with a great type system and consistent syntax that’s easy to use.</p>
+
+    <section id="playground" aria-label="Playground">
+      <div class="editor">
+        <div class="bar">
+          <label for="source">main.atom</label>
+          <span class="keys needs-js">Press <kbd>Esc</kbd> then <kbd>Tab</kbd> to leave the editor</span>
+          <button type="button" id="run" class="needs-js">Run</button>
+        </div>
+        <div class="scroll">
+          <div class="layers code">
+            <pre id="highlight" aria-hidden="true"></pre>
+            <pre id="marks" aria-hidden="true"></pre>
+            <textarea id="source" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off">// Write any program here. Its result is what `main` returns.
+fn main() -&gt; Int {
+    return 6 * 7
+}</textarea>
+          </div>
+        </div>
+      </div>
+      <div id="result" class="idle" role="status">
+        <p class="needs-js">Run the program to see what <code>main</code> returns. It’s compiled and run in your browser, so nothing you write is sent anywhere.</p>
+        <noscript><p>Running programs here needs JavaScript. The rest of the page works without it.</p></noscript>
+      </div>
+    </section>
+
+    <section id="examples">
+      <h2>Examples</h2>
+      <ul>
+        <li>
+          <div>
+            <h3 id="functions">Functions</h3>
+            <p>Arguments are named where they’re used, so a call says what it means.</p>
+          </div>
+          <pre class="snippet code" tabindex="0" role="region" aria-labelledby="functions"><b>fn</b> power(of base: <b class="t">Int</b>, to exponent: <b class="t">Int</b>) -&gt; <b class="t">Int</b> {
+    <b>if</b> exponent == <b class="n">0</b> {
+        <b>return</b> <b class="n">1</b>
+    }
+    <b>return</b> base * power(of: base, to: exponent - <b class="n">1</b>)
+}
+
+<b>fn</b> bytes(inKilobytes count: <b class="t">Int</b>) -&gt; <b class="t">Int</b> {
+    <b>return</b> count * power(of: <b class="n">2</b>, to: <b class="n">10</b>)
+}</pre>
+        </li>
+        <li>
+          <div>
+            <h3 id="methods">Methods on any type</h3>
+            <p>Any type can be given new functions, even <code>Int</code>.</p>
+          </div>
+          <pre class="snippet code" tabindex="0" role="region" aria-labelledby="methods"><b>impl</b> <b class="t">Int</b> {
+    <b>fn</b> isMultiple(of other: <b class="t">Int</b>) -&gt; <b class="t">Bool</b> {
+        <b>return</b> <b>self</b>.idiv(other) * other == <b>self</b>
+    }
+}
+
+<b>fn</b> isLeap(year: <b class="t">Int</b>) -&gt; <b class="t">Bool</b> {
+    <b>if</b> year.isMultiple(of: <b class="n">100</b>) {
+        <b>return</b> year.isMultiple(of: <b class="n">400</b>)
+    }
+    <b>return</b> year.isMultiple(of: <b class="n">4</b>)
+}</pre>
+        </li>
+        <li>
+          <div>
+            <h3 id="choices">Choices</h3>
+            <p>A <code>choice</code> is one of several options, and each can hold its own kind of value. A <code>match</code> has to cover them all.</p>
+          </div>
+          <pre class="snippet code" tabindex="0" role="region" aria-labelledby="choices"><b>choice</b> <b class="t">Shape</b> {
+    square: <b class="t">Int</b>
+    rectangle: (width: <b class="t">Int</b>, height: <b class="t">Int</b>)
+    empty
+}
+
+<b>fn</b> area(of shape: <b class="t">Shape</b>) -&gt; <b class="t">Int</b> {
+    <b>match</b> shape {
+        .square.new(<b>let</b> side) =&gt; {
+            <b>return</b> side * side
+        }
+        .rectangle.new((width: <b>let</b> w, height: <b>let</b> h)) =&gt; {
+            <b>return</b> w * h
+        }
+        .empty.new(_) =&gt; {
+            <b>return</b> <b class="n">0</b>
+        }
+    }
+}</pre>
+        </li>
+        <li>
+          <div>
+            <h3 id="options">Options</h3>
+            <p>There’s no null. A value that might be missing is an <code>Option</code>, so you have to check before you use it.</p>
+          </div>
+          <pre class="snippet code" tabindex="0" role="region" aria-labelledby="options"><i>// An `IntU8` holds 0 to 255, so not every `Int` fits.</i>
+<b>fn</b> brightness(from value: <b class="t">Int</b>) -&gt; <b class="t">IntU8</b> {
+    <b>if</b> <b class="t">IntU8</b>.new(value) =&gt; .some.new(<b>let</b> level) {
+        <b>return</b> level
+    }
+    <b>return</b> <b class="n">255</b>
+}</pre>
+        </li>
+        <li>
+          <div>
+            <h3 id="lists">Lists</h3>
+            <p>There’s only ever one of a <code>List</code>. Appending gives back the new list in the same memory, which is freed as soon as nothing has it.</p>
+          </div>
+          <pre class="snippet code" tabindex="0" role="region" aria-labelledby="lists"><b>fn</b> squares(upTo limit: <b class="t">Int</b>) -&gt; <b class="t">List</b>&lt;<b class="t">Int</b>&gt; {
+    <b>var</b> numbers = <b class="t">List</b>&lt;<b class="t">Int</b>&gt;.new()
+    <b>var</b> number = <b class="n">1</b>
+    <b>loop</b> {
+        <b>if</b> number &gt; limit {
+            <b>return</b> numbers
+        }
+        numbers = numbers.append(number * number)
+        number = number + <b class="n">1</b>
+    }
+}</pre>
+        </li>
+        <li>
+          <div>
+            <h3 id="traits">Traits</h3>
+            <p>Operators are functions from traits. Implement <code>Add</code>, and <code>+</code> works on your own type.</p>
+          </div>
+          <pre class="snippet code" tabindex="0" role="region" aria-labelledby="traits"><b>group</b> <b class="t">Point</b> {
+    x: <b class="t">Int</b>
+    y: <b class="t">Int</b>
+}
+
+<b>impl</b> <b class="t">Point</b> with <b class="t">Add</b> {
+    <b>fn</b> add(_ rhs: <b>Self</b>) -&gt; <b>Self</b> {
+        <b>return</b> <b>Self</b> { x: <b>self</b>.x + rhs.x, y: <b>self</b>.y + rhs.y }
+    }
+}
+
+<b>fn</b> double(_ point: <b class="t">Point</b>) -&gt; <b class="t">Point</b> {
+    <b>return</b> point + point
+}</pre>
+        </li>
+      </ul>
+    </section>
+
+    <section id="start">
+      <div>
+        <h2>It’s early days</h2>
+        <p>Atom is still being designed. It changes often and it isn’t ready for real projects. Programs can’t print or read input yet, so all they can give you is the <code>Int</code> that <code>main</code> returns.</p>
+      </div>
+      <div>
+        <h2>Run it on your computer</h2>
+        <p>There, Atom compiles to native machine code. You’ll need <a href="https://rust-lang.org/tools/install/">Rust</a>, <a href="https://llvm.org">LLVM</a> 23 and a C compiler.</p>
+        <pre class="code" tabindex="0" role="region" aria-label="Commands to install Atom">git clone https://github.com/atomlangorg/atom.git
+cargo install --path atom
+atom run path/to/program</pre>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <a href="https://github.com/atomlangorg/atom">Source code</a>
+    <a href="https://github.com/atomlangorg/atom/issues">Report a problem</a>
+    <a href="https://github.com/atomlangorg/atom/blob/main/LICENSE">Apache 2.0 license</a>
+  </footer>
+</body>
+</html>

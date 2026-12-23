@@ -1,0 +1,19 @@
+[package]
+name = "atom-playground"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+atom = { git = "https://github.com/atomlangorg/atom.git", rev = "ac590668380601415250ccdd69f8c4b7dd17c4dc", default-features = false }
+
+# The compiler is downloaded by everyone who tries Atom, so it's built small.
+[profile.release]
+opt-level = "z"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
