@@ -1,6 +1,6 @@
 # How Cloudflare Pages deploys the site. There's nothing to build, since
 # everything in `site` is served as it is.
-name = "atomlang"
+name = "website"
 pages_build_output_dir = "./site"
 compatibility_date = "2026-12-01"
 send_metrics = false
