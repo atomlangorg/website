@@ -1,0 +1,466 @@
+/*
+ * The page is a brick wall, like Atom's logo: orange and white bricks, with
+ * the grey page showing between them as mortar. The tour's rows alternate
+ * sides, the way each course of bricks is offset from the last.
+ */
+:root {
+  color-scheme: light dark;
+  --mortar: #d8d8d8;
+  --brick: #ff6600;
+  --face: #ffffff;
+  --ink: #161412;
+  --quiet: #55504c;
+  --keyword: #a83c00;
+  --type: #00626b;
+  --number: #6a3fb5;
+  --gap: 0.75rem;
+  --corner: 0.75rem;
+  --sans: ui-rounded, "SF Pro Rounded", system-ui, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --mortar: #2b2a29;
+    --face: #171615;
+    --ink: #f3f1ef;
+    --quiet: #b3ada8;
+    --keyword: #ff9147;
+    --type: #64cbd6;
+    --number: #bda4f7;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Things that do nothing without JavaScript aren't shown without it. */
+@media (scripting: none) {
+  .needs-js {
+    display: none !important;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--mortar);
+  color: var(--ink);
+  font: 1.0625rem/1.55 var(--sans);
+}
+
+header,
+main,
+footer {
+  padding-inline: max(1.25rem, 50vw - 37rem);
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+h2 {
+  font-size: 1.625rem;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+pre,
+code,
+kbd,
+textarea {
+  font-family: var(--mono);
+}
+
+p code {
+  font-size: 0.9em;
+}
+
+pre {
+  margin: 0;
+}
+
+/* The wall */
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 1.5rem;
+  background: var(--mortar) center / 240px 132px
+    url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="240" height="132" fill="%23f60"><rect x="6" y="6" width="228" height="54" rx="12"/><rect x="-114" y="72" width="228" height="54" rx="12"/><rect x="126" y="72" width="228" height="54" rx="12"/></svg>');
+}
+
+h1,
+.value {
+  color: #fff;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  -webkit-text-stroke: 0.2em #000;
+  paint-order: stroke fill;
+  stroke-linejoin: round;
+}
+
+h1 {
+  font-size: clamp(4.5rem, 14vw, 8rem);
+}
+
+.brick {
+  padding: 0.5rem 1.25rem;
+  border: 0;
+  border-radius: var(--corner);
+  background: var(--brick);
+  color: #000;
+  font: 700 1rem/1.5 var(--sans);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+header .brick {
+  background: #000;
+  color: #fff;
+}
+
+.brick:hover {
+  background: #ff8533;
+}
+
+header .brick:hover {
+  background: #333;
+}
+
+.tagline {
+  max-width: 34ch;
+  padding-block: 1.75rem;
+  font-size: clamp(1.375rem, 3.5vw, 2rem);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+/* Code, in the page and in the editor */
+
+.code {
+  font-size: 0.875rem;
+  line-height: 1.6;
+  tab-size: 4;
+}
+
+.code b {
+  color: var(--keyword);
+  font-weight: 600;
+}
+
+.code .t {
+  color: var(--type);
+  font-weight: inherit;
+}
+
+.code .n {
+  color: var(--number);
+  font-weight: inherit;
+}
+
+.code i {
+  color: var(--quiet);
+  font-style: normal;
+}
+
+pre.code {
+  overflow-x: auto;
+  padding: 1.25rem;
+  border-radius: var(--corner);
+  background: var(--face);
+}
+
+/* Playground */
+
+#playground {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: var(--gap);
+  scroll-margin-top: var(--gap);
+}
+
+.editor {
+  display: flex;
+  flex-direction: column;
+  height: 34rem;
+  overflow: hidden;
+  border-radius: var(--corner);
+  background: var(--face);
+}
+
+.editor:has(textarea:focus-visible) {
+  outline: 3px solid var(--ink);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.5rem 0.5rem 0.5rem 1.25rem;
+  border-bottom: 2px solid var(--mortar);
+}
+
+.bar label {
+  margin-right: auto;
+  font: 600 0.875rem var(--mono);
+}
+
+.keys {
+  visibility: hidden;
+  color: var(--quiet);
+  font-size: 0.8125rem;
+}
+
+.editor:has(textarea:focus-visible) .keys {
+  visibility: visible;
+}
+
+#run {
+  min-width: 5.5rem;
+}
+
+.scroll {
+  flex: 1;
+  overflow: auto;
+}
+
+/*
+ * The highlighted code decides how big the layers are, and the text being
+ * edited is transparent on top of it, so they scroll together.
+ */
+.layers {
+  position: relative;
+  width: max-content;
+  min-width: 100%;
+  min-height: 100%;
+}
+
+.layers > * {
+  padding: 1rem 1.25rem;
+  font: inherit;
+  font-family: var(--mono);
+  letter-spacing: 0;
+  white-space: pre;
+}
+
+#marks,
+#source {
+  position: absolute;
+  inset: 0;
+}
+
+#marks {
+  color: transparent;
+}
+
+#marks mark {
+  background: none;
+  color: transparent;
+  text-decoration: underline wavy #e00000 2px;
+  text-underline-offset: 0.25em;
+}
+
+#source {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  resize: none;
+  background: none;
+  color: inherit;
+}
+
+.highlighted #source {
+  overflow: hidden;
+  color: transparent;
+  caret-color: var(--ink);
+}
+
+/* What running the program gave */
+
+#result {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  max-height: 34rem;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  padding: 1.25rem;
+  border-radius: var(--corner);
+  background: var(--face);
+  scroll-margin-bottom: var(--gap);
+  container-type: inline-size;
+}
+
+#result.returned {
+  background: var(--brick);
+  color: #000;
+}
+
+#result h2 {
+  font-size: 1.25rem;
+}
+
+#result .timing {
+  margin-top: auto;
+  font-size: 0.875rem;
+}
+
+.value {
+  margin-block: auto;
+  padding-inline: 0.1em;
+  /* As big as fits on one line, for however many digits there are. */
+  font-size: clamp(1.25rem, 88cqi / (var(--digits) * 0.66), 7rem);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: normal;
+}
+
+#result ol {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#result li button {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--quiet);
+  font: 600 0.875rem var(--sans);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+/* Tour */
+
+#tour {
+  display: grid;
+  gap: 3.5rem;
+  padding-block: 5rem;
+}
+
+#tour article {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--gap) 2.5rem;
+  align-items: center;
+}
+
+#tour article:nth-child(even) {
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+}
+
+#tour article:nth-child(even) .about {
+  order: 1;
+}
+
+.about {
+  display: grid;
+  gap: 0.875rem;
+  justify-items: start;
+  max-width: 28rem;
+}
+
+.try {
+  margin-top: 0.25rem;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--ink);
+  border-radius: var(--corner);
+  background: none;
+  color: inherit;
+  font: 700 0.9375rem/1.4 var(--sans);
+  cursor: pointer;
+}
+
+.try:hover {
+  background: var(--ink);
+  color: var(--mortar);
+}
+
+/* Getting started */
+
+#start {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 2.5rem;
+  padding-block: 2.5rem 4rem;
+  border-top: 4px solid var(--brick);
+}
+
+#start > div {
+  display: grid;
+  gap: 0.875rem;
+  align-content: start;
+}
+
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  padding-block: 1.5rem;
+  background: var(--brick);
+  color: #000;
+  font-weight: 600;
+}
+
+footer :focus-visible {
+  outline-color: #000;
+}
+
+@media (max-width: 52rem) {
+  #playground,
+  #tour article,
+  #tour article:nth-child(even),
+  #start {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #tour article:nth-child(even) .about {
+    order: 0;
+  }
+
+  .editor {
+    height: 26rem;
+  }
+
+  .keys {
+    display: none;
+  }
+
+  /* Safari on iOS zooms in on smaller text when it's edited. */
+  .layers {
+    font-size: 1rem;
+  }
+
+  #result {
+    min-height: 9rem;
+  }
+
+  .value {
+    font-size: clamp(1.25rem, 88cqi / (var(--digits) * 0.66), 4.5rem);
+  }
+}

@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Atom programming language</title>
+  <meta name="description" content="Atom is a programming language with a great type system and consistent syntax that’s easy to use. Try it in your browser.">
+  <meta name="theme-color" content="#ff6600">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="playground.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Atom</h1>
+    <a class="brick" href="https://github.com/atomlangorg/atom">GitHub</a>
+  </header>
+
+  <main>
+    <p class="tagline">A programming language with a great type system and consistent syntax that’s easy to use.</p>
+
+    <section id="playground" aria-label="Playground">
+      <div class="editor">
+        <div class="bar">
+          <label for="source">main.atom</label>
+          <span class="keys needs-js">Press <kbd>Esc</kbd> then <kbd>Tab</kbd> to leave the editor</span>
+          <button type="button" id="run" class="brick needs-js">Run</button>
+        </div>
+        <div class="scroll">
+          <div class="layers code">
+            <pre id="highlight" aria-hidden="true"></pre>
+            <pre id="marks" aria-hidden="true"></pre>
+            <textarea id="source" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off">// A program's result is what `main` returns.
+// This one finds the 10th prime number.
+fn main() -&gt; Int {
+    var primes = List&lt;Int&gt;.new()
+    var number = 2
+    loop {
+        if number.isPrime() {
+            primes = primes.append(number)
+        }
+        if primes.count == 10 {
+            break
+        }
+        number = number + 1
+    }
+    return primes.last().unwrap()
+}
+
+// Any type can be given new functions, even `Int`.
+impl Int {
+    fn isPrime() -&gt; Bool {
+        var divisor = 2
+        loop {
+            if divisor * divisor &gt; self {
+                return true
+            }
+            if self.isMultiple(of: divisor) {
+                return false
+            }
+            divisor = divisor + 1
+        }
+    }
+
+    fn isMultiple(of other: Int) -&gt; Bool {
+        return self.idiv(other) * other == self
+    }
+}</textarea>
+          </div>
+        </div>
+      </div>
+      <div id="result" class="idle" role="status">
+        <p class="needs-js">Run the program to see what <code>main</code> returns. It’s compiled and run in your browser, so nothing you write is sent anywhere.</p>
+        <noscript><p>Running programs here needs JavaScript. The rest of the page works without it.</p></noscript>
+      </div>
+    </section>
+
+    <section id="tour" aria-label="A tour of Atom">
+      <article>
+        <div class="about">
+          <h2>Choices hold values</h2>
+          <p>A <code>choice</code> is one of several options, and each option can hold its own kind of value.</p>
+          <p>A <code>match</code> has to cover every option. Add a <code>triangle</code> to <code>Shape</code> and the compiler shows you each <code>match</code> that doesn’t handle it yet.</p>
+          <button type="button" class="try needs-js" data-program="choices">Run this in the editor</button>
+        </div>
+        <pre class="program code" id="choices" tabindex="0" role="region" aria-label="Choices hold values, example program"><b>choice</b> <b class="t">Shape</b> {
+    square: <b class="t">Int</b>
+    rectangle: (width: <b class="t">Int</b>, height: <b class="t">Int</b>)
+    empty
+}
+
+<b>fn</b> area(of shape: <b class="t">Shape</b>) -&gt; <b class="t">Int</b> {
+    <b>match</b> shape {
+        .square.new(<b>let</b> side) =&gt; {
+            <b>return</b> side * side
+        }
+        .rectangle.new((width: <b>let</b> w, height: <b>let</b> h)) =&gt; {
+            <b>return</b> w * h
+        }
+        .empty.new(_) =&gt; {
+            <b>return</b> <b class="n">0</b>
+        }
+    }
+}
+
+<b>fn</b> main() -&gt; <b class="t">Int</b> {
+    <b>let</b> door = <b class="t">Shape</b>.rectangle.new((width: <b class="n">3</b>, height: <b class="n">7</b>))
+    <b>return</b> area(of: door) + area(of: .square.new(<b class="n">2</b>))
+}</pre>
+      </article>
+
+      <article>
+        <div class="about">
+          <h2>Values that might not be there</h2>
+          <p>There’s no null. When something can be missing, its type is an <code>Option</code>, so you have to check before you use it.</p>
+          <p>Converting between integers works the same way. Turning an <code>Int</code> into an <code>IntU8</code> might not fit, so it gives you an <code>Option</code>.</p>
+          <button type="button" class="try needs-js" data-program="options">Run this in the editor</button>
+        </div>
+        <pre class="program code" id="options" tabindex="0" role="region" aria-label="Values that might not be there, example program"><i>// An `IntU8` holds 0 to 255, so not every `Int` fits.</i>
+<b>fn</b> brightness(from value: <b class="t">Int</b>) -&gt; <b class="t">IntU8</b> {
+    <b>if</b> <b class="t">IntU8</b>.new(value) =&gt; .some.new(<b>let</b> level) {
+        <b>return</b> level
+    }
+    <b>return</b> <b class="n">255</b>
+}
+
+<b>fn</b> main() -&gt; <b class="t">Int</b> {
+    <b>let</b> dim = brightness(from: <b class="n">40</b>)
+    <b>let</b> tooBright = brightness(from: <b class="n">9000</b>)
+    <b>return</b> <b class="t">Int</b>.new(tooBright) - <b class="t">Int</b>.new(dim)
+}</pre>
+      </article>
+
+      <article>
+        <div class="about">
+          <h2>Arithmetic that never lies</h2>
+          <p>A result that’s too big for its type stops the program. It never wraps around to a wrong answer.</p>
+          <p>Every width works like this, from <code>IntU8</code> to <code>IntS64</code>, and so does dividing by zero.</p>
+          <button type="button" class="try needs-js" data-program="overflow">Run this in the editor</button>
+        </div>
+        <pre class="program code" id="overflow" tabindex="0" role="region" aria-label="Arithmetic that never lies, example program"><b>fn</b> factorial(of n: <b class="t">Int</b>) -&gt; <b class="t">Int</b> {
+    <b>if</b> n &lt; <b class="n">2</b> {
+        <b>return</b> <b class="n">1</b>
+    }
+    <b>return</b> n * factorial(of: n - <b class="n">1</b>)
+}
+
+<i>// 20 is the most that fits in 64 bits. Try 21.</i>
+<b>fn</b> main() -&gt; <b class="t">Int</b> {
+    <b>return</b> factorial(of: <b class="n">20</b>)
+}</pre>
+      </article>
+
+      <article>
+        <div class="about">
+          <h2>Memory that looks after itself</h2>
+          <p>There’s only ever one of a <code>List</code>. Appending takes the old list and gives back the new one in the same memory, so nothing is copied behind your back.</p>
+          <p>Memory is freed as soon as nothing has it. There’s no garbage collector, and using a list you’ve given away is an error before the program runs.</p>
+          <button type="button" class="try needs-js" data-program="ownership">Run this in the editor</button>
+        </div>
+        <pre class="program code" id="ownership" tabindex="0" role="region" aria-label="Memory that looks after itself, example program"><b>fn</b> total(of numbers: <b class="t">List</b>&lt;<b class="t">Int</b>&gt;) -&gt; <b class="t">Int</b> {
+    <b>var</b> sum = <b class="n">0</b>
+    <b>var</b> index: <b class="t">IntU</b> = <b class="n">0</b>
+    <b>loop</b> {
+        <b>if</b> index == numbers.count {
+            <b>return</b> sum
+        }
+        sum = sum + numbers.element(at: index).unwrap()
+        index = index + <b class="n">1</b>
+    }
+}
+
+<b>fn</b> main() -&gt; <b class="t">Int</b> {
+    <b>let</b> short = <b class="t">List</b>&lt;<b class="t">Int</b>&gt;.new().append(<b class="n">1</b>).append(<b class="n">2</b>)
+    <i>// This takes `short`, and reuses its memory.</i>
+    <b>let</b> long = short.append(<b class="n">3</b>)
+    <i>// Try `total(of: short)`, which can't be used any more.</i>
+    <b>return</b> total(of: long)
+}</pre>
+      </article>
+
+      <article>
+        <div class="about">
+          <h2>Operators for your own types</h2>
+          <p>Operators are functions from traits. Implement <code>Add</code> and <code>+</code> works on your type, just like it does on <code>Int</code>.</p>
+          <p>Arguments are named where they’re used, so <code>Money.new(pounds: 6, pence: 75)</code> says what it means.</p>
+          <button type="button" class="try needs-js" data-program="traits">Run this in the editor</button>
+        </div>
+        <pre class="program code" id="traits" tabindex="0" role="region" aria-label="Operators for your own types, example program"><b>group</b> <b class="t">Money</b> {
+    pounds: <b class="t">Int</b>
+    pence: <b class="t">Int</b>
+}
+
+<b>impl</b> <b class="t">Money</b> {
+    <b>static</b> <b>fn</b> new(pounds: <b class="t">Int</b>, pence: <b class="t">Int</b>) -&gt; <b>Self</b> {
+        <b>return</b> <b>Self</b> { pounds: pounds, pence: pence }
+    }
+
+    <b>fn</b> inPence() -&gt; <b class="t">Int</b> {
+        <b>return</b> <b>self</b>.pounds * <b class="n">100</b> + <b>self</b>.pence
+    }
+}
+
+<i>// `+` works on any type with `Add`.</i>
+<b>impl</b> <b class="t">Money</b> with <b class="t">Add</b> {
+    <b>fn</b> add(_ rhs: <b>Self</b>) -&gt; <b>Self</b> {
+        <b>let</b> pence = <b>self</b>.inPence() + rhs.inPence()
+        <b>let</b> pounds = pence.idiv(<b class="n">100</b>)
+        <b>return</b> <b>Self</b>.new(pounds: pounds, pence: pence - pounds * <b class="n">100</b>)
+    }
+}
+
+<b>fn</b> main() -&gt; <b class="t">Int</b> {
+    <b>let</b> lunch = <b class="t">Money</b>.new(pounds: <b class="n">6</b>, pence: <b class="n">75</b>)
+    <b>let</b> coffee = <b class="t">Money</b>.new(pounds: <b class="n">3</b>, pence: <b class="n">40</b>)
+    <b>return</b> (lunch + coffee).inPence()
+}</pre>
+      </article>
+    </section>
+
+    <section id="start">
+      <div>
+        <h2>It’s early days</h2>
+        <p>Atom is still being designed. It changes often and it isn’t ready for real projects. Programs can’t print or read input yet, so all they can give you is the <code>Int</code> that <code>main</code> returns.</p>
+      </div>
+      <div>
+        <h2>Run it on your computer</h2>
+        <p>There, Atom compiles to native machine code. You’ll need <a href="https://rust-lang.org/tools/install/">Rust</a>, <a href="https://llvm.org">LLVM</a> 23 and a C compiler.</p>
+        <pre class="code" tabindex="0" role="region" aria-label="Commands to install Atom">git clone https://github.com/atomlangorg/atom.git
+cargo install --path atom
+atom run path/to/program</pre>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <a href="https://github.com/atomlangorg/atom">Source code</a>
+    <a href="https://github.com/atomlangorg/atom/issues">Report a problem</a>
+    <a href="https://github.com/atomlangorg/atom/blob/main/LICENSE">Apache 2.0 license</a>
+  </footer>
+</body>
+</html>
