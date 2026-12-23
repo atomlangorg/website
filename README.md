@@ -8,6 +8,7 @@ It's a static site: everything in [`site`](site) is served as it is. JavaScript 
 - `site/playground.js` is the editor, and shows what programs give.
 - `site/worker.js` compiles and runs programs, away from the page so they can't freeze it.
 - `site/atom.wasm` is Atom's compiler, built from [`compiler`](compiler). It turns a program into another WebAssembly module, which the browser runs.
+- `site/bakbak-one.woff2` is the [Bakbak One](https://fonts.google.com/specimen/Bakbak+One) font with only the characters that English needs, so it's small. It uses the SIL Open Font License, in `site/bakbak-one-license.txt`.
 
 ## Running it
 
@@ -29,7 +30,7 @@ rustup target add wasm32-unknown-unknown
 ./build.sh
 ```
 
-The tests check that every program in the page still compiles.
+The tests check that all the code in the page still compiles.
 
 ## License
 

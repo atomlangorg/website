@@ -1,13 +1,15 @@
-/*
- * The page is a brick wall, like Atom's logo: orange and white bricks, with
- * the grey page showing between them as mortar. The tour's rows alternate
- * sides, the way each course of bricks is offset from the last.
- */
+@font-face {
+  font-family: "Bakbak One";
+  src: url("bakbak-one.woff2") format("woff2");
+  font-display: swap;
+}
+
 :root {
   color-scheme: light dark;
-  --mortar: #d8d8d8;
-  --brick: #ff6600;
-  --face: #ffffff;
+  --page: #ffffff;
+  --panel: #f3f2f1;
+  --line: #d9d9d9;
+  --brick: #ff6200;
   --ink: #161412;
   --quiet: #55504c;
   --keyword: #a83c00;
@@ -15,14 +17,16 @@
   --number: #6a3fb5;
   --gap: 0.75rem;
   --corner: 0.75rem;
-  --sans: ui-rounded, "SF Pro Rounded", system-ui, "Segoe UI", Roboto, sans-serif;
+  --display: "Bakbak One", system-ui, sans-serif;
+  --sans: system-ui, "Segoe UI", Roboto, sans-serif;
   --mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --mortar: #2b2a29;
-    --face: #171615;
+    --page: #171615;
+    --panel: #232120;
+    --line: #403d3b;
     --ink: #f3f1ef;
     --quiet: #b3ada8;
     --keyword: #ff9147;
@@ -44,7 +48,7 @@
 
 body {
   margin: 0;
-  background: var(--mortar);
+  background: var(--page);
   color: var(--ink);
   font: 1.0625rem/1.55 var(--sans);
 }
@@ -57,16 +61,25 @@ footer {
 
 h1,
 h2,
+h3,
 p {
   margin: 0;
 }
 
-h2 {
-  font-size: 1.625rem;
-  font-weight: 800;
+h1,
+h2,
+h3 {
+  font-family: var(--display);
+  font-weight: 400;
   line-height: 1.15;
-  letter-spacing: -0.01em;
-  text-wrap: balance;
+}
+
+h2 {
+  font-size: 1.75rem;
+}
+
+h3 {
+  font-size: 1.375rem;
 }
 
 a {
@@ -94,64 +107,24 @@ pre {
   margin: 0;
 }
 
-/* The wall */
-
 header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 1rem;
-  padding-block: 1.5rem;
-  background: var(--mortar) center / 240px 132px
-    url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="240" height="132" fill="%23f60"><rect x="6" y="6" width="228" height="54" rx="12"/><rect x="-114" y="72" width="228" height="54" rx="12"/><rect x="126" y="72" width="228" height="54" rx="12"/></svg>');
-}
-
-h1,
-.value {
-  color: #fff;
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: 0.01em;
-  -webkit-text-stroke: 0.2em #000;
-  paint-order: stroke fill;
-  stroke-linejoin: round;
+  padding-block: 2rem 1rem;
 }
 
 h1 {
-  font-size: clamp(4.5rem, 14vw, 8rem);
-}
-
-.brick {
-  padding: 0.5rem 1.25rem;
-  border: 0;
-  border-radius: var(--corner);
-  background: var(--brick);
-  color: #000;
-  font: 700 1rem/1.5 var(--sans);
-  text-decoration: none;
-  cursor: pointer;
-}
-
-header .brick {
-  background: #000;
-  color: #fff;
-}
-
-.brick:hover {
-  background: #ff8533;
-}
-
-header .brick:hover {
-  background: #333;
+  margin-right: auto;
+  font-size: 4rem;
+  line-height: 1;
 }
 
 .tagline {
-  max-width: 34ch;
-  padding-block: 1.75rem;
-  font-size: clamp(1.375rem, 3.5vw, 2rem);
-  font-weight: 600;
-  line-height: 1.25;
-  letter-spacing: -0.01em;
+  max-width: 40rem;
+  padding-bottom: 2rem;
+  font-size: 1.25rem;
+  line-height: 1.4;
   text-wrap: balance;
 }
 
@@ -187,7 +160,7 @@ pre.code {
   overflow-x: auto;
   padding: 1.25rem;
   border-radius: var(--corner);
-  background: var(--face);
+  background: var(--panel);
 }
 
 /* Playground */
@@ -205,7 +178,7 @@ pre.code {
   height: 34rem;
   overflow: hidden;
   border-radius: var(--corner);
-  background: var(--face);
+  background: var(--panel);
 }
 
 .editor:has(textarea:focus-visible) {
@@ -217,7 +190,7 @@ pre.code {
   align-items: center;
   gap: 1rem;
   padding: 0.5rem 0.5rem 0.5rem 1.25rem;
-  border-bottom: 2px solid var(--mortar);
+  border-bottom: 1px solid var(--line);
 }
 
 .bar label {
@@ -237,6 +210,17 @@ pre.code {
 
 #run {
   min-width: 5.5rem;
+  padding: 0.5rem 1.25rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: var(--brick);
+  color: #000;
+  font: 700 1rem/1.5 var(--sans);
+  cursor: pointer;
+}
+
+#run:hover {
+  background: #ff8133;
 }
 
 .scroll {
@@ -307,7 +291,7 @@ pre.code {
   overflow-wrap: anywhere;
   padding: 1.25rem;
   border-radius: var(--corner);
-  background: var(--face);
+  background: var(--panel);
   scroll-margin-bottom: var(--gap);
   container-type: inline-size;
 }
@@ -328,10 +312,10 @@ pre.code {
 
 .value {
   margin-block: auto;
-  padding-inline: 0.1em;
+  font-family: var(--display);
+  line-height: 1;
   /* As big as fits on one line, for however many digits there are. */
   font-size: clamp(1.25rem, 88cqi / (var(--digits) * 0.66), 7rem);
-  font-variant-numeric: tabular-nums;
   overflow-wrap: normal;
 }
 
@@ -355,66 +339,38 @@ pre.code {
   cursor: pointer;
 }
 
-/* Tour */
+/* Examples, and getting started */
 
-#tour {
+#examples {
+  padding-block: 4rem;
+}
+
+#examples ul {
   display: grid;
-  gap: 3.5rem;
-  padding-block: 5rem;
+  gap: 2rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
 }
 
-#tour article {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: var(--gap) 2.5rem;
-  align-items: center;
-}
-
-#tour article:nth-child(even) {
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-}
-
-#tour article:nth-child(even) .about {
-  order: 1;
-}
-
-.about {
-  display: grid;
-  gap: 0.875rem;
-  justify-items: start;
-  max-width: 28rem;
-}
-
-.try {
-  margin-top: 0.25rem;
-  padding: 0.5rem 1rem;
-  border: 2px solid var(--ink);
-  border-radius: var(--corner);
-  background: none;
-  color: inherit;
-  font: 700 0.9375rem/1.4 var(--sans);
-  cursor: pointer;
-}
-
-.try:hover {
-  background: var(--ink);
-  color: var(--mortar);
-}
-
-/* Getting started */
-
+#examples li,
 #start {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: 2.5rem;
-  padding-block: 2.5rem 4rem;
-  border-top: 4px solid var(--brick);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 1rem 2.5rem;
 }
 
+#examples li > div,
 #start > div {
   display: grid;
-  gap: 0.875rem;
+  gap: 0.5rem;
   align-content: start;
+}
+
+#start {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding-block: 2.5rem 4rem;
+  border-top: 1px solid var(--line);
 }
 
 footer {
@@ -422,25 +378,14 @@ footer {
   flex-wrap: wrap;
   gap: 0.5rem 1.5rem;
   padding-block: 1.5rem;
-  background: var(--brick);
-  color: #000;
-  font-weight: 600;
-}
-
-footer :focus-visible {
-  outline-color: #000;
+  border-top: 1px solid var(--line);
 }
 
 @media (max-width: 52rem) {
   #playground,
-  #tour article,
-  #tour article:nth-child(even),
+  #examples li,
   #start {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  #tour article:nth-child(even) .about {
-    order: 0;
   }
 
   .editor {

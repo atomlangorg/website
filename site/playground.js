@@ -258,18 +258,5 @@ const preload = () => loadCompiler().catch(() => {});
 $('playground').addEventListener('pointerenter', preload, { once: true });
 $('playground').addEventListener('focusin', preload, { once: true });
 
-for (const button of document.querySelectorAll('.try')) {
-  button.addEventListener('pointerenter', preload, { once: true });
-  button.addEventListener('click', () => {
-    if (current) stop();
-    source.value = $(button.dataset.program).textContent;
-    updateHighlight();
-    document.querySelector('.scroll').scrollTo(0, 0);
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    $('playground').scrollIntoView({ behavior: still ? 'auto' : 'smooth' });
-    run();
-  });
-}
-
 updateHighlight();
 document.body.classList.add('highlighted');

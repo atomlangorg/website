@@ -123,10 +123,16 @@ mod tests {
     }
 
     #[test]
-    fn every_program_in_the_page_compiles() {
+    fn all_the_code_in_the_page_compiles() {
         let mut programs = texts("<textarea", "</textarea>");
-        programs.extend(texts("<pre class=\"program", "</pre>"));
-        assert!(programs.len() > 1, "the page should have programs in it");
+        // The examples are parts of programs, which don't have a `main`.
+        let examples = texts("<pre class=\"snippet", "</pre>");
+        programs.extend(
+            examples
+                .iter()
+                .map(|example| format!("{example}\n\nfn main() -> Int {{\n    return 0\n}}")),
+        );
+        assert!(programs.len() > 1, "the page should have code in it");
         for program in programs {
             if let Err(errors) = build(program.clone()) {
                 panic!("{}\n\n{program}", errors.replace('\0', "\n"));
