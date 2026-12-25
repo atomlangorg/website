@@ -29,7 +29,7 @@ let current;
 // Why a program stopped early, by `Stop`'s codes in Atom's `src/wasm.rs`,
 // along with the ways that don't have one.
 const STOPS = {
-  1: ['Stopped by `exit`', 'The program called `exit`, or something it used did, such as `unwrap` on an option that’s `none`.'],
+  1: ['Stopped by `exit`', 'The program called `exit`, or something it used did, such as `!!` on an option that’s `none`.'],
   2: ['Too big for its type', 'Arithmetic gave a result that its type can’t hold, so the program stopped.'],
   3: ['Divided by zero', 'Dividing by zero has no answer, so the program stopped.'],
   4: ['Shifted too far', 'An integer can only be shifted by 0 up to one less than its width, so the program stopped.'],
@@ -337,11 +337,11 @@ source.addEventListener('keydown', (event) => {
   } else if (key === 'Enter') {
     event.preventDefault();
     const indent = line.match(/^ */)[0];
-    type(`\n${indent}${/[{(]\s*$/.test(line) ? INDENT : ''}`);
+    type(`\n${indent}${/[{([]\s*$/.test(line) ? INDENT : ''}`);
   } else if (key === 'Tab' && !shiftKey && !leaving) {
     event.preventDefault();
     type(INDENT.slice(line.length % INDENT.length));
-  } else if ((key === '}' || key === ')') && line.endsWith(INDENT) && !line.trim()) {
+  } else if ((key === '}' || key === ')' || key === ']') && line.endsWith(INDENT) && !line.trim()) {
     event.preventDefault();
     if (source.selectionStart === source.selectionEnd) source.selectionStart -= INDENT.length;
     type(key);

@@ -72,7 +72,7 @@ fn main() -&gt; Int {
           </div>
           <pre class="snippet code" tabindex="0" role="region" aria-labelledby="methods"><b>impl</b> <b class="t">Int</b> {
     <b>fn</b> isMultiple(of other: <b class="t">Int</b>) -&gt; <b class="t">Bool</b> {
-        <b>return</b> <b>self</b>.idiv(other) * other == <b>self</b>
+        <b>return</b> <b>self</b> % other == <b class="n">0</b>
     }
 }
 
