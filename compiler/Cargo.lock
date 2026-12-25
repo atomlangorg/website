@@ -39,7 +39,7 @@ dependencies = [
 [[package]]
 name = "atom"
 version = "0.1.0"
-source = "git+https://github.com/atomlangorg/atom.git?rev=ac590668380601415250ccdd69f8c4b7dd17c4dc#ac590668380601415250ccdd69f8c4b7dd17c4dc"
+source = "git+https://github.com/atomlangorg/atom.git?rev=e4b2c42aa441e793aaba43da1af695280adcd17f#e4b2c42aa441e793aaba43da1af695280adcd17f"
 dependencies = [
  "ariadne",
  "chumsky",

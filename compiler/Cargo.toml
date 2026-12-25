@@ -8,7 +8,7 @@ publish = false
 crate-type = ["cdylib"]
 
 [dependencies]
-atom = { git = "https://github.com/atomlangorg/atom.git", rev = "ac590668380601415250ccdd69f8c4b7dd17c4dc", default-features = false }
+atom = { git = "https://github.com/atomlangorg/atom.git", rev = "e4b2c42aa441e793aaba43da1af695280adcd17f", default-features = false }
 
 # The compiler is downloaded by everyone who tries Atom, so it's built small.
 [profile.release]
